@@ -86,6 +86,12 @@ body{
   margin-top:6px;font-size:9.5px;letter-spacing:.2em;
   color:rgba(170,225,240,.5);text-transform:uppercase;white-space:nowrap;
 }
+.top-right{flex:0 0 auto;display:flex;align-items:center;gap:10px}
+.notice-link{display:flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;color:rgba(210,246,255,.82);padding:6px 4px}
+.notice-link svg{width:16px;height:16px;filter:drop-shadow(0 0 6px rgba(160,240,255,.5))}
+.notice-link span{font-size:11px;letter-spacing:.1em}
+.notice-link:active{transform:scale(.95)}
+
 .bgm{
   flex:0 0 auto;display:flex;align-items:center;gap:7px;
   padding:8px 13px;border-radius:999px;cursor:pointer;
@@ -426,6 +432,33 @@ body{
 }
 .gdraw:active{transform:scale(.97)}
 .gdraw:disabled{opacity:.4;cursor:default}
+.gdraw.ghost{background:rgba(20,55,72,.4);margin-top:0}
+
+.gbig{
+  width:62%;aspect-ratio:3/4;margin:16px auto;border-radius:18px;
+  border:1px dashed rgba(160,235,255,.28);background:rgba(14,38,50,.5);
+  display:flex;align-items:center;justify-content:center;
+}
+.gbig span{font-size:44px;color:rgba(190,235,250,.4);letter-spacing:.1em}
+.gbuttons{display:flex;gap:10px;margin-top:14px}
+.gbuttons .gdraw{flex:1 1 auto;margin-top:0}
+
+.gcount{
+  position:absolute;top:6px;right:6px;padding:2px 7px;border-radius:999px;
+  background:rgba(0,20,30,.6);border:1px solid rgba(180,235,255,.3);
+  font-size:9px;color:#ffe6ef;letter-spacing:.05em;
+}
+
+.gmodal{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,20,30,.72);backdrop-filter:blur(4px)}
+.gm-card{
+  width:62%;max-width:230px;aspect-ratio:3/4;border-radius:18px;padding:18px 14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;
+  border:1px solid rgba(180,235,255,.3);box-shadow:0 16px 40px rgba(0,15,25,.6);
+}
+.gm-rar{font-style:normal;font-size:11px;letter-spacing:.3em;color:rgba(230,250,255,.8)}
+.gm-card b{font-size:16px;color:#f2fbff;letter-spacing:.08em}
+.gm-count{font-size:10px;color:rgba(220,245,255,.7)}
+#gmOk{margin-top:8px;padding:9px 22px;border-radius:999px;border:1px solid rgba(180,235,255,.35);background:rgba(8,34,46,.6);color:#eafaff;font-size:12px;letter-spacing:.16em;cursor:pointer}
 
 /* 喂饱小鱼 */
 .feed-entry{margin-top:14px;padding-top:14px;border-top:1px solid rgba(140,225,245,.12);display:flex;align-items:center;gap:12px}
@@ -487,6 +520,13 @@ body{
 .miniplayer .times{display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,220,235,.55);letter-spacing:.06em}
 
 /* 回放面板 */
+.notices{display:flex;flex-direction:column;gap:11px}
+.ncard{border-radius:15px;padding:13px 14px;border:1px solid rgba(140,225,245,.14);background:linear-gradient(160deg,rgba(20,58,76,.5),rgba(8,30,43,.55))}
+.n-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.n-top b{font-size:13px;color:#e4f8ff;letter-spacing:.06em}
+.n-top small{font-size:10px;color:rgba(160,215,235,.45);white-space:nowrap}
+.ncard p{margin-top:8px;font-size:11.5px;line-height:1.7;color:rgba(200,235,245,.72)}
+
 .videos{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .vcard{
   position:relative;display:block;border-radius:15px;overflow:hidden;cursor:pointer;
@@ -587,7 +627,17 @@ body{
       <h1>深 海 小 屋</h1>
       <p>深海世界</p>
     </div>
-    <div class="bgm" id="bgmBtn"><span class="dot"></span><span>海底氛围</span></div>
+    <div class="top-right">
+      <button class="notice-link" data-open="notice" aria-label="鱼国纪要">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#dff8ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7.5 3.6h9v16.8h-9z"/>
+          <path d="M7.5 3.6 5.6 6v12l1.9 2.4M16.5 3.6 18.4 6v12l-1.9 2.4"/>
+          <path d="M10.2 8.6h3.6M10.2 11.6h3.6M10.2 14.6h2.4"/>
+        </svg>
+        <span>鱼国纪要</span>
+      </button>
+      <div class="bgm" id="bgmBtn"><span class="dot"></span><span>海底氛围</span></div>
+    </div>
   </div>
 
   <div class="stage">
@@ -656,6 +706,7 @@ body{
       </span>
       <span class="tag">小 鱼 有 话 说</span>
     </button>
+
   </div>
 
   <div class="hint">轻点他 · 换一个姿势 &nbsp;<span>／</span>&nbsp; 点开泡泡进入</div>
@@ -702,17 +753,31 @@ const BGM_URL = "";
 const SONGS = [];
 
 /* ---------- 深海集卡（文字占位卡面，进度存本机） ---------- */
-const DAILY_DRAWS = 3;
+const DAILY_DRAWS = 5;
 const LS_GACHA = 'deepsea_gacha';
 const LS_FEED_NAME = 'deepsea_feed_name';
 const GACHA_CARDS = [
-  { id: 1, name: '潮声回响', rarity: 'N',   c1: '#3d6a7a', c2: '#244554', weight: 30 },
-  { id: 2, name: '碎月鳞光', rarity: 'N',   c1: '#4a6f86', c2: '#2a4658', weight: 30 },
-  { id: 3, name: '水母轻语', rarity: 'R',   c1: '#7a6a9e', c2: '#463a66', weight: 20 },
-  { id: 4, name: '珊瑚藏梦', rarity: 'R',   c1: '#9e6a7a', c2: '#5a3a48', weight: 20 },
-  { id: 5, name: '深海孤星', rarity: 'SR',  c1: '#5a6aae', c2: '#33406e', weight: 12 },
-  { id: 6, name: '狐临秘境', rarity: 'SSR', c1: '#b89a5a', c2: '#5a4a2a', weight: 8  },
+  // SSR ×2
+  { id: 1,  name: '狐临秘境', rarity: 'SSR', c1: '#b89a5a', c2: '#5a4a2a' },
+  { id: 2,  name: '星海王冠', rarity: 'SSR', c1: '#9a6ad8', c2: '#4a2a6e' },
+  // SR ×5
+  { id: 3,  name: '深海孤星', rarity: 'SR', c1: '#5a6aae', c2: '#33406e' },
+  { id: 4,  name: '沧澜吟游', rarity: 'SR', c1: '#4a86b0', c2: '#2a4a66' },
+  { id: 5,  name: '月鳞流光', rarity: 'SR', c1: '#6a7fc0', c2: '#3a4678' },
+  { id: 6,  name: '珊瑚秘境', rarity: 'SR', c1: '#8a6ab0', c2: '#4a3a66' },
+  { id: 7,  name: '幽蓝幻梦', rarity: 'SR', c1: '#4a9aa0', c2: '#2a5660' },
+  // R ×4
+  { id: 8,  name: '水母轻语', rarity: 'R', c1: '#7a6a9e', c2: '#463a66' },
+  { id: 9,  name: '珊瑚藏梦', rarity: 'R', c1: '#9e6a7a', c2: '#5a3a48' },
+  { id: 10, name: '潮间之歌', rarity: 'R', c1: '#6a8aa0', c2: '#3a5668' },
+  { id: 11, name: '贝语微光', rarity: 'R', c1: '#8a8aa0', c2: '#4a4a5e' },
+  // N ×4
+  { id: 12, name: '潮声回响', rarity: 'N', c1: '#3d6a7a', c2: '#244554' },
+  { id: 13, name: '碎月鳞光', rarity: 'N', c1: '#4a6f86', c2: '#2a4658' },
+  { id: 14, name: '白沙细浪', rarity: 'N', c1: '#46687a', c2: '#284452' },
+  { id: 15, name: '浅滩碎光', rarity: 'N', c1: '#3f5f70', c2: '#26404e' },
 ];
+const RARITY_ORDER = { SSR: 0, SR: 1, R: 2, N: 3 };
 
 /* ---------- 喂饱小鱼：掉落礼物与分值 ---------- */
 const FEED_GIFTS = [
@@ -725,6 +790,9 @@ const FEED_GIFTS = [
 ];
 
 const VIDEOS = [];
+
+/* 鱼国纪要：公告列表（后续填标题、日期、正文） */
+const NOTICES = [];
 
 /* 他说的话（点他时出现的小气泡） */
 const LINES = [];
@@ -795,6 +863,7 @@ function openSheet(kind){
     refreshCloud();
     clearInterval(cloudTimer);
     cloudTimer = setInterval(refreshCloud, 20000); }
+  if (kind === 'notice'){ sTitle.textContent = '鱼国纪要'; sSub.textContent = 'FISH CHRONICLE'; renderNotice(); }
   sBody.scrollTop = 0;
   sheet.classList.add('on');
   scrim.classList.add('on');
@@ -1246,53 +1315,114 @@ function renderSongs(){
 }
 
 /* ---------- 深海集卡 ---------- */
+let gachaView = 'main'; // main | album
+
 function loadGacha(){
   let st = null;
   try { st = JSON.parse(localStorage.getItem(LS_GACHA) || 'null'); } catch(e){ st = null; }
   const today = new Date().toISOString().slice(0, 10);
-  if (!st || st.date !== today){ st = { date: today, left: DAILY_DRAWS, owned: [] }; }
-  if (!Array.isArray(st.owned)) st.owned = [];
+  if (!st || st.date !== today){ st = { date: today, left: DAILY_DRAWS, owned: {}, pitySR: 0, pitySSR: 0, nStreak: 0 }; }
+  // 兼容旧版数组格式
+  if (Array.isArray(st.owned)){ const o = {}; st.owned.forEach(id => o[id] = 1); st.owned = o; }
+  if (!st.owned || typeof st.owned !== 'object') st.owned = {};
+  if (typeof st.pitySR !== 'number') st.pitySR = 0;
+  if (typeof st.pitySSR !== 'number') st.pitySSR = 0;
+  if (typeof st.nStreak !== 'number') st.nStreak = 0;
   return st;
 }
 function saveGacha(st){ try { localStorage.setItem(LS_GACHA, JSON.stringify(st)); } catch(e){} }
-function drawCard(st){
-  const total = GACHA_CARDS.reduce((a, c) => a + c.weight, 0);
-  let r = Math.random() * total, pick = GACHA_CARDS[0];
-  for (const c of GACHA_CARDS){ r -= c.weight; if (r <= 0){ pick = c; break; } }
-  if (!st.owned.includes(pick.id)) st.owned.push(pick.id);
-  st.left--;
-  return pick;
+
+function rollRarity(st){
+  if (st.pitySSR >= 50) return 'SSR';   // 50 抽未出 SSR，保底 SSR
+  if (st.pitySR >= 30)  return 'SR';    // 30 抽未出 SR 及以上，保底 SR
+  const r = Math.random() * 100;
+  if (r < 10) return 'SSR';             // SSR 10%
+  if (r < 30) return 'SR';              // SR 20%
+  if (st.nStreak >= 2) return 'R';      // 连续 2 次 N，本次必出 R（3 抽内至少一张 R）
+  return Math.random() < 0.5 ? 'R' : 'N';
 }
+
+function drawCard(st){
+  const rarity = rollRarity(st);
+  const pool = GACHA_CARDS.filter(c => c.rarity === rarity);
+  const card = pool[Math.floor(Math.random() * pool.length)];
+  st.owned[card.id] = (st.owned[card.id] || 0) + 1;
+  if (rarity === 'SSR'){ st.pitySSR = 0; st.pitySR = 0; st.nStreak = 0; }
+  else if (rarity === 'SR'){ st.pitySR = 0; st.pitySSR++; st.nStreak = 0; }
+  else if (rarity === 'R'){ st.pitySR++; st.pitySSR++; st.nStreak = 0; }
+  else { st.pitySR++; st.pitySSR++; st.nStreak++; }
+  st.left--;
+  return card;
+}
+
+function ownedList(st){
+  return Object.keys(st.owned).map(Number)
+    .map(id => GACHA_CARDS.find(c => c.id === id))
+    .filter(Boolean)
+    .sort((a, b) => (RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]) || (a.id - b.id));
+}
+
 function renderGacha(){
   const st = loadGacha();
   const old = sBody.querySelector('.gacha');
   if (old) old.remove();
-  const owned = new Set(st.owned);
+  const ownedCount = Object.keys(st.owned).length;
   const total = GACHA_CARDS.length;
-  const cards = GACHA_CARDS.map(c => {
-    const got = owned.has(c.id);
-    if (!got) return `<div class="gcard locked"><span class="q">？</span><small>？？？</small><em>${c.rarity}</em></div>`;
-    return `<div class="gcard" style="background:linear-gradient(150deg,${c.c1},${c.c2})"><b>${esc(c.name)}</b><em>${c.rarity}</em></div>`;
-  }).join('');
   const block = document.createElement('div');
   block.className = 'gacha';
-  block.innerHTML = `
-    <div class="gacha-head">
-      <b>深海集卡</b>
-      <span>已收集 ${owned.size}/${total} · 今日剩余 ${st.left} 抽</span>
-    </div>
-    <div class="ggrid">${cards}</div>
-    <button id="gachaDraw" class="gdraw" ${st.left <= 0 ? 'disabled' : ''}>${st.left > 0 ? '抽一次' : '今日已抽完，明天再来'}</button>`;
+
+  if (gachaView === 'album'){
+    const list = ownedList(st);
+    const cards = list.length ? list.map(c => {
+      const n = st.owned[c.id];
+      const badge = n > 1 ? `<span class="gcount">×${n}</span>` : '';
+      return `<div class="gcard" style="background:linear-gradient(150deg,${c.c1},${c.c2})">${badge}<b>${esc(c.name)}</b><em>${c.rarity}</em></div>`;
+    }).join('') : `<div class="empty">还没有小卡，去抽一次吧</div>`;
+    block.innerHTML = `
+      <div class="gacha-head"><b>我的小卡</b><span>${ownedCount}/${total}</span></div>
+      <div class="ggrid">${cards}</div>
+      <button id="gachaBack" class="gdraw ghost">返回</button>`;
+    block.querySelector('#gachaBack').addEventListener('click', () => { gachaView = 'main'; renderGacha(); });
+  } else {
+    block.innerHTML = `
+      <div class="gacha-head">
+        <b>深海集卡</b>
+        <span>已收集 ${ownedCount}/${total} · 今日剩余 ${st.left} 抽</span>
+      </div>
+      <div class="gbig"><span>？</span></div>
+      <div class="gbuttons">
+        <button id="gachaDraw" class="gdraw" ${st.left <= 0 ? 'disabled' : ''}>${st.left > 0 ? '抽一次' : '今日已抽完'}</button>
+        <button id="gachaAlbum" class="gdraw ghost">我的小卡</button>
+      </div>`;
+    block.querySelector('#gachaAlbum').addEventListener('click', () => { gachaView = 'album'; renderGacha(); });
+    const btn = block.querySelector('#gachaDraw');
+    btn.addEventListener('click', () => {
+      const s = loadGacha();
+      if (s.left <= 0) return;
+      const card = drawCard(s);
+      saveGacha(s);
+      showGachaModal(card, s.owned[card.id]);
+      renderGacha();
+    });
+  }
   sBody.appendChild(block);
-  const btn = block.querySelector('#gachaDraw');
-  btn.addEventListener('click', () => {
-    const s = loadGacha();
-    if (s.left <= 0) return;
-    const card = drawCard(s);
-    saveGacha(s);
-    toast(`抽到「${card.name}」（${card.rarity}）`);
-    renderGacha();
-  });
+}
+
+function showGachaModal(card, count){
+  const old = document.getElementById('gachaModal');
+  if (old) old.remove();
+  const m = document.createElement('div');
+  m.className = 'gmodal';
+  m.id = 'gachaModal';
+  m.innerHTML = `
+    <div class="gm-card" style="background:linear-gradient(150deg,${card.c1},${card.c2})">
+      <em class="gm-rar">${card.rarity}</em>
+      <b>${esc(card.name)}</b>
+      <span class="gm-count">拥有 ×${count}</span>
+      <button id="gmOk">收下</button>
+    </div>`;
+  sBody.appendChild(m);
+  m.querySelector('#gmOk').addEventListener('click', () => m.remove());
 }
 
 /* ================= 喂饱小鱼小游戏 ================= */
@@ -1638,6 +1768,24 @@ function renderVideos(){
   });
   html += `</div>
     <div style="text-align:center;color:rgba(160,215,235,.4);font-size:10px;letter-spacing:.14em;padding:16px 0 6px">点 击 卡 片 前 往 抖 音 观 看</div>`;
+  sBody.innerHTML = html;
+}
+
+/* ---------- 鱼国纪要 ---------- */
+function renderNotice(){
+  if (!NOTICES.length){
+    sBody.innerHTML = emptyBlock('纪要还没有', '新的公告和消息会记在这里');
+    return;
+  }
+  let html = `<div class="notices">`;
+  NOTICES.forEach(n => {
+    html += `
+      <div class="ncard">
+        <div class="n-top"><b>${esc(n.title)}</b><small>${esc(n.date || '')}</small></div>
+        <p>${esc(n.body)}</p>
+      </div>`;
+  });
+  html += `</div>`;
   sBody.innerHTML = html;
 }
 
