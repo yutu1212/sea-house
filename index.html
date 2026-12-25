@@ -485,10 +485,13 @@ body{
 .feed-quit:active{transform:scale(.95)}
 .fo-actions{display:flex;gap:10px;margin-top:10px}
 .fo-actions .fe-btn{flex:1 1 auto;margin-top:0}
-.feed-arena{position:relative;height:300px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(16,48,64,.5),rgba(8,28,40,.55));border:1px solid rgba(140,225,245,.14)}
-.feed-player{position:absolute;bottom:10px;width:56px;height:70px;pointer-events:none;z-index:3}
+.feed-arena{position:relative;height:300px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(16,48,64,.5),rgba(8,28,40,.55));border:1px solid rgba(140,225,245,.14);touch-action:none;contain:layout paint}
+.feed-player{position:absolute;left:0;bottom:10px;width:56px;height:70px;pointer-events:none;z-index:3;will-change:transform}
 .feed-q{width:100%;height:100%}
-.ggift{position:absolute;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.ggift{position:absolute;left:0;top:0;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;will-change:transform}
+/* 游戏进行中：关闭大面积背景模糊、暂停背景动画，减轻手机负担 */
+.sheet.no-fx{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.feeding .sea *,body.feeding .stage *,body.feeding .vignette{animation-play-state:paused!important}
 .gg-emoji{font-size:24px;line-height:1}
 .gg-val{font-size:8px;color:rgba(220,245,255,.7);letter-spacing:.05em}
 
@@ -1298,7 +1301,6 @@ function fmtSec(s){
 
 function renderSongs(){
   if (!SONGS.length){
-    sBody.innerHTML = emptyBlock('周边还空着', '有想上的周边、海报、立牌，告诉我我放上来');
     renderGacha();
     renderFeedEntry();
     return;
@@ -1532,12 +1534,20 @@ function startFeed(){
     raf: 0, running: true, gifts: [],
     score: 0, catch: 0, speed: 2.3, interval: 1150,
     px: arena.clientWidth / 2, keys: { left: false, right: false },
+    aw: arena.clientWidth, ah: arena.clientHeight,
     arena, player, stage,
     scoreEl: stage.querySelector('#feedScore'),
     catchEl: stage.querySelector('#feedCatch'),
     submitted: false
   };
   feed = inst;
+
+  document.body.classList.add('feeding');
+  sheet.classList.add('no-fx');
+  inst.onResize = () => { inst.aw = arena.clientWidth; inst.ah = arena.clientHeight;
+    while (inst.gifts.length > 60) { inst.gifts.shift().el.remove(); } };
+  window.addEventListener('resize', inst.onResize);
+  window.addEventListener('orientationchange', inst.onResize);
 
   arena.addEventListener('pointermove', e => {
     const rect = arena.getBoundingClientRect();
@@ -1573,9 +1583,15 @@ function exitFeed(){
     window.removeEventListener('keyup', feedKeyUp);
     inst.gifts.forEach(g => g.el.remove());
     inst.gifts = [];
+    if (inst.onResize){
+      window.removeEventListener('resize', inst.onResize);
+      window.removeEventListener('orientationchange', inst.onResize);
+    }
     inst.stage.remove();
   }
   feed = null;
+  document.body.classList.remove('feeding');
+  sheet.classList.remove('no-fx');
   renderFeedEntry();
 }
 
@@ -1584,13 +1600,12 @@ function feedKeyUp(e){ if (!feed) return; if (e.key === 'ArrowLeft') feed.keys.l
 
 function spawnFeedGift(inst){
   const g = feedPickGift();
-  const arenaW = inst.arena.clientWidth;
+  const arenaW = inst.aw || inst.arena.clientWidth;
   const el = document.createElement('div');
   el.className = 'ggift';
   el.innerHTML = `<span class="gg-emoji">${g.emoji}</span><span class="gg-val">${g.value}</span>`;
   const x = Math.random() * (arenaW - 44);
-  el.style.left = x + 'px';
-  el.style.top = '-40px';
+  el.style.transform = `translate3d(${x}px,-40px,0)`;
   inst.arena.appendChild(el);
   inst.gifts.push({ el, x, y: -40, value: g.value, emoji: g.emoji });
 }
@@ -1598,16 +1613,17 @@ function spawnFeedGift(inst){
 function loopFeed(now){
   const inst = feed;
   if (!inst || !inst.running) return;
-  const arenaW = inst.arena.clientWidth;
-  const arenaH = inst.arena.clientHeight;
+  const arenaW = inst.aw;
+  const arenaH = inst.ah;
   let dt = (now - inst.last) / 16.7;
   inst.last = now;
   if (dt > 3) dt = 3;
+  if (dt <= 0) { inst.raf = requestAnimationFrame(loopFeed); return; }
 
   if (inst.keys.left)  inst.px -= 6 * dt;
   if (inst.keys.right) inst.px += 6 * dt;
   inst.px = Math.max(24, Math.min(arenaW - 24, inst.px));
-  inst.player.style.left = (inst.px - 28) + 'px';
+  inst.player.style.transform = `translate3d(${inst.px - 28}px,0,0)`;
 
   if (now >= inst.spawnAt){
     spawnFeedGift(inst);
@@ -1620,7 +1636,7 @@ function loopFeed(now){
   for (let i = inst.gifts.length - 1; i >= 0; i--){
     const g = inst.gifts[i];
     g.y += inst.speed * dt;
-    g.el.style.top = g.y + 'px';
+    g.el.style.transform = `translate3d(${g.x}px,${g.y}px,0)`;
     if (g.y >= arenaH - 64){
       const gCenter = g.x + giftW / 2;
       const dx = Math.abs(gCenter - inst.px);
@@ -1649,6 +1665,12 @@ function endFeed(){
   window.removeEventListener('keyup', feedKeyUp);
   inst.gifts.forEach(g => g.el.remove());
   inst.gifts = [];
+  document.body.classList.remove('feeding');
+  sheet.classList.remove('no-fx');
+  if (inst.onResize){
+    window.removeEventListener('resize', inst.onResize);
+    window.removeEventListener('orientationchange', inst.onResize);
+  }
   const stage = inst.stage;
   stage.querySelector('#feedTotal').textContent = inst.score;
   stage.querySelector('#feedOverlay').style.display = 'flex';
@@ -1776,7 +1798,7 @@ audio.addEventListener('ended', () => {
 /* ---------- 7. 回放 ---------- */
 function renderVideos(){
   if (!VIDEOS.length){
-    sBody.innerHTML = emptyBlock('片段还没有', '把想看的直播片段或链接给我，我放上来');
+    sBody.innerHTML = '';
     return;
   }
   let html = `<div class="videos">`;
